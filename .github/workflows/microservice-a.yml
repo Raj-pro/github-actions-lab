@@ -1,0 +1,16 @@
+name: Microservice A Pipeline
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  call-master-build:
+    # In a real org setup this would be:
+    # uses: my-org/central-repo/.github/workflows/reusable-build.yml@main
+    # For this lab repo, we call the local reusable workflow.
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      node_version: '20'

@@ -1,0 +1,12 @@
+{
+  "name": "github-actions-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lab repo for advanced GitHub Actions techniques (reusable workflows, env files, rollback logic).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

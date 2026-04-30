@@ -1,0 +1,51 @@
+name: Enterprise Self-Healing Deployment
+
+on:
+  push:
+    branches: [ main ]
+
+# BEST PRACTICE 1: Least Privilege
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  # BEST PRACTICE 2: Call the central reusable build
+  build-phase:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      node_version: '20'
+
+  deploy-phase:
+    needs: build-phase
+    runs-on: ubuntu-latest
+
+    steps:
+      # BEST PRACTICE 3: SHA Pinning for extreme security
+      - name: Secure Checkout
+        uses: actions/checkout@1d96c772d19495a3b5c517cd2bc0cb401ea0529f
+
+      # BEST PRACTICE 4: Dynamic Configuration ($GITHUB_ENV)
+      - name: Generate Release Tag
+        run: |
+          echo "RELEASE_TAG=v1.0.${{ github.run_number }}" >> $GITHUB_ENV
+
+      - name: Attempt Deployment
+        id: deploy
+        run: |
+          echo "Deploying $RELEASE_TAG to production servers..."
+          # Simulating a random failure for demonstration
+          exit 1
+
+      # BEST PRACTICE 5: Self-Healing Rollback logic
+      - name: Execute Rollback
+        if: failure() && steps.deploy.outcome == 'failure'
+        run: |
+          echo "WARNING: Deployment of $RELEASE_TAG failed!"
+          echo "Initiating automatic rollback procedures..."
+          chmod +x ./scripts/safe-rollback.sh
+          ./scripts/safe-rollback.sh
+
+      - name: Alert Engineering Team
+        if: failure() && steps.deploy.outcome == 'failure'
+        run: echo "Sending critical failure alert to Slack..."
