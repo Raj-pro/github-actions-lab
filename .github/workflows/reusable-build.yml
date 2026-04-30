@@ -8,6 +8,10 @@ on:
         type: string
         description: The version of Node.js to use
 
+# Opt into Node.js 24 for JavaScript-based actions (removes Node 20 deprecation warnings)
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 # Least privilege for this workflow
 permissions:
   contents: read

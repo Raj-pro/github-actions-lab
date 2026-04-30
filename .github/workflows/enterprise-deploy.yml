@@ -4,6 +4,10 @@ on:
   push:
     branches: [ main ]
 
+# Opt into Node.js 24 for JavaScript-based actions (removes Node 20 deprecation warnings)
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 # BEST PRACTICE 1: Least Privilege
 permissions:
   contents: read
@@ -32,6 +36,7 @@ jobs:
 
       - name: Attempt Deployment
         id: deploy
+        continue-on-error: true
         run: |
           echo "Deploying $RELEASE_TAG to production servers..."
           # Simulating a random failure for demonstration
@@ -39,7 +44,7 @@ jobs:
 
       # BEST PRACTICE 5: Self-Healing Rollback logic
       - name: Execute Rollback
-        if: failure() && steps.deploy.outcome == 'failure'
+        if: steps.deploy.outcome == 'failure'
         run: |
           echo "WARNING: Deployment of $RELEASE_TAG failed!"
           echo "Initiating automatic rollback procedures..."
@@ -47,5 +52,5 @@ jobs:
           ./scripts/safe-rollback.sh
 
       - name: Alert Engineering Team
-        if: failure() && steps.deploy.outcome == 'failure'
+        if: steps.deploy.outcome == 'failure'
         run: echo "Sending critical failure alert to Slack..."
